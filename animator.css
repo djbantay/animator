@@ -1,0 +1,375 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+/* The drawing is dimmed while it is out of date because of an error. */
+.canvas.stale { opacity: 0.35; }
+
+/* The latest error, over the bottom of the animation area. */
+.error-panel {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  max-height: 40%;
+  overflow: auto;
+  padding: 10px 14px;
+  background: #2a1520;
+  border: 1px solid #a04a5a;
+  border-radius: 4px;
+  color: #ffd0d6;
+}
+.error-panel pre {
+  margin-top: 4px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Right column: the animation above its controls. */
+.anim-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.anim-col .canvas-area { min-height: 0; }
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-top: 1px solid #3a3a5e;
+}
+.slider {
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: monospace;
+  font-size: 12px;
+}
+.slider input { flex: 1; min-width: 0; }
+.slider-value { width: 4ch; text-align: right; }
+
+.drawing-select {
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 13px;
+}
+
+/* ── Berkeley theme: blue and gold ───────────────────────────────────────── */
+
+.app { background: #00152b; color: #f3e6bb; }
+.code-col { background: #000f1f; border-right-color: #fdb515; }
+.code-header, .controls { background: #003262; border-color: #fdb515; }
+.code-title { color: #fdb515; }
+.icon-btn { background: #003262; border-color: #fdb515; color: #fdb515; }
+.icon-btn:hover { background: #0a4a8a; }
+.code-editor { background: #000f1f; }
+.reference { background: #000f1f; border-color: #1c4a7a; }
+.reference-body { border-top-color: #1c4a7a; }
+.reference-summary:hover { color: #fdb515; }
+.reference-group-title { color: #fdb515; }
+.canvas-area { background: #000a14; }
+.drawing-select { background: #003262; border-color: #fdb515; color: #f3e6bb; }
+.error-panel { background: #2a1520; }
+
+/* ── Golf ───────────────────────────────────────────────────────────────── */
+
+/* The drawing's canvas, with a golf course's fairway under it and the ball and
+   effects over it, all stacked in one grid cell. */
+.stage {
+  display: grid;
+  place-items: center;
+  will-change: transform;
+}
+.stage > canvas { grid-area: 1 / 1; }
+.stage > #animation-canvas { z-index: 1; }
+.golf-bg { z-index: 0; }
+.golf-fx { z-index: 2; touch-action: none; cursor: grab; }
+
+.golf {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  padding-top: 8px;
+  border-top: 1px solid #1c4a7a;
+}
+.golf-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.golf-btn {
+  background: #0d3b66;
+  color: #f3e6bb;
+  border: 1px solid #2c6aa3;
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+}
+.golf-btn:hover { background: #154b80; transform: translateY(-1px); }
+.golf-btn:active { transform: translateY(1px); }
+.golf-btn.primary {
+  background: linear-gradient(180deg, #ffc943, #fdb515);
+  color: #002244;
+  border-color: #ffd86b;
+  box-shadow: 0 0 14px rgba(253, 181, 21, 0.35);
+}
+.golf-btn.primary:hover { background: linear-gradient(180deg, #ffd666, #ffc12e); }
+.golf-btn:disabled { opacity: 0.4; cursor: default; transform: none; }
+.golf-status {
+  font-family: monospace;
+  font-size: 13px;
+  color: #fdb515;
+}
+
+/* The scoreboard in the top-right corner of the course. */
+.golf-hud {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 150px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(0, 10, 24, 0.72);
+  border: 1px solid rgba(253, 181, 21, 0.45);
+  box-shadow: 0 0 18px rgba(253, 181, 21, 0.15), inset 0 0 12px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+  font-family: system-ui, sans-serif;
+}
+.hud-hole {
+  font-weight: 800;
+  color: #fdb515;
+  font-size: 14px;
+  margin-bottom: 4px;
+  white-space: nowrap;
+}
+.hud-item { display: flex; justify-content: space-between; gap: 16px; font-size: 13px; }
+.hud-label { color: #8fb3d9; text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; align-self: center; }
+.hud-value { color: #ffffff; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* Play again / next hole, once the ball drops. */
+.golf-finish {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  animation: rise-in 0.5s ease 1.6s both;
+}
+.golf-finish .golf-btn { font-size: 15px; padding: 9px 22px; }
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+.scorecard {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 6, 16, 0.6);
+  backdrop-filter: blur(3px);
+  animation: rise-in 0.3s ease both;
+}
+.scorecard-card {
+  min-width: min(440px, 92%);
+  padding: 18px 22px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #032b52, #001a33);
+  border: 2px solid #fdb515;
+  box-shadow: 0 0 40px rgba(253, 181, 21, 0.25);
+  font-family: system-ui, sans-serif;
+  color: #f3e6bb;
+}
+.scorecard h2 { margin: 0 0 10px; color: #fdb515; font-size: 22px; letter-spacing: 0.04em; }
+.scorecard table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.scorecard th { text-align: left; color: #8fb3d9; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; padding: 4px 6px; }
+.scorecard td { padding: 5px 6px; border-top: 1px solid rgba(255, 255, 255, 0.08); font-variant-numeric: tabular-nums; }
+.scorecard td.hole-name { color: #ffffff; font-weight: 600; }
+.scorecard td.under { color: #7cffb2; font-weight: 800; }
+.scorecard td.over { color: #ff8a8a; }
+.scorecard tfoot td { border-top: 2px solid rgba(253, 181, 21, 0.6); font-weight: 800; color: #fdb515; }
+.scorecard-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
